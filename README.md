@@ -2,9 +2,9 @@
 
 Trang web mô phỏng 3D phòng thí nghiệm robot Yaskawa, chạy hoàn toàn trong trình duyệt: cánh tay **MotoMINI** với bộ điều khiển **YRC1000micro** và bộ lập trình cầm tay, machine controller **MP3300**, băng tải có cảm biến quang, mâm xoay A1, thanh trượt B1/C1, Control Panel, I/O Box, camera và máy tính. Sinh viên thao tác bằng nút trên bộ lập trình ảo hoặc viết chương trình (job INFORM, ladder, motion MPE720, mã máy tính gửi khung Ethernet) như trên thiết bị thật.
 
-- Sinh viên thực hiện: _(họ tên, MSSV)_
+- Sinh viên thực hiện: Âu Hoàng Lực - 2311999
 - Tài liệu hướng dẫn thí nghiệm (Word, 59 trang, 8 bài + phụ lục): [`docs/Huong-dan-thi-nghiem-Lab-Robot-MotoMINI.docx`](docs/Huong-dan-thi-nghiem-Lab-Robot-MotoMINI.docx)
-- Bản chạy trực tuyến: `https://<tên-tài-khoản>.github.io/<tên-kho>/` _(sau khi bật GitHub Pages, xem bên dưới)_
+- Bản chạy trực tuyến: https://github.com/ahluc2201-droid/lab-robot-motomini
 
 ## Các bài thí nghiệm
 
