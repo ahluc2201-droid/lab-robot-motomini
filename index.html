@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab Robot MotoMINI</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><b><i class="bl">Lab Robot </i>MotoMINI</b><span>Mô phỏng bộ thí nghiệm YRC1000micro · MP3300</span></div>
+  <div class="topctl">
+    <label class="sel"><span>Cảnh</span> <select id="sceneSel" aria-label="Cảnh thí nghiệm" title="Mỗi cảnh là một cách bày bộ thí nghiệm. Bài 4 dùng chung cảnh với Bài 1, Bài 7 dùng chung cảnh với Bài 2"><option value="bai1">Bài 1, 4 · palette A1–C</option><option value="bai2">Bài 2, 7 · băng tải, mâm xoay</option><option value="bai3">Bài 3 · servo A1/B1/C1</option><option value="bai5">Bài 5 · camera</option><option value="bai6">Bài 6 · hai robot</option><option value="bai8">Bài 8 · xếp pallet</option></select></label>
+    <button id="btnReset" class="ghost" title="Đưa toàn bộ bộ thí nghiệm về trạng thái ban đầu (giữ job, điểm đã dạy)">Đặt lại cảnh</button>
+    <button id="btnKeys" class="ghost">Phím tắt</button>
+  </div>
+</header>
+<main class="wrap">
+  <section class="view" id="view">
+    <canvas id="cv" aria-label="Khung cảnh 3D phòng thí nghiệm robot"></canvas>
+    <div class="hud" id="hud"></div>
+    <div class="tags" id="tags"></div>
+    <div class="viewbar">
+      <div class="seg" id="camSeg">
+        <button data-cam="all" class="on">Tổng quan</button><button data-cam="robot">Robot</button><button data-cam="line">Băng tải</button><button data-cam="rack">Tủ điều khiển</button><button data-cam="top">Từ trên</button>
+      </div>
+      <div class="seg">
+        <button id="tgFrames" class="on" title="Hiện hệ tọa độ đang chọn (đỏ X, xanh lá Y, xanh dương Z)">Khung tọa độ</button><button id="tgTrail" title="Vẽ vết quỹ đạo TCP">Vết TCP</button><button id="tgTags" class="on">Nhãn</button><button id="tgShadow" class="on" title="Bóng đổ của robot và vật lên mặt bàn (tắt để mượt hơn trên máy yếu)">Bóng</button>
+      </div>
+    </div>
+    <div class="msbanner" id="msBanner" hidden aria-live="polite"></div>
+    <div class="glerr" id="glerr" hidden></div>
+  </section>
+  <aside class="side">
+    <nav class="tabs" id="tabs">
+      <button data-tab="pendant" class="on">Bộ lập trình</button>
+      <button data-tab="panel">Control Panel</button>
+      <button data-tab="code">Job INFORM</button>
+      <button data-tab="ladder">Ladder</button>
+      <button data-tab="motion">Motion</button>
+      <button data-tab="net">Ethernet</button>
+      <button data-tab="cam">Camera</button>
+      <button data-tab="labs">Bài thí nghiệm</button>
+      <button data-tab="log">Nhật ký <span id="logBadge"></span></button>
+    </nav>
+    <div class="pane on" id="pane-pendant"></div>
+    <div class="pane" id="pane-panel"></div>
+    <div class="pane" id="pane-code"></div>
+    <div class="pane" id="pane-ladder"></div>
+    <div class="pane" id="pane-motion"></div>
+    <div class="pane" id="pane-net"></div>
+    <div class="pane" id="pane-cam"></div>
+    <div class="pane" id="pane-labs"></div>
+    <div class="pane" id="pane-log"><div class="logbar"><button id="logClear" class="ghost">Xóa nhật ký</button></div><ol class="log" id="log"></ol></div>
+  </aside>
+</main>
+<dialog id="dlgKeys">
+  <h3>Phím tắt bàn phím</h3>
+  <table class="keys">
+    <tr><td><kbd>Space</kbd> (giữ)</td><td>Enable Switch – giữ nhẹ</td></tr>
+    <tr><td><kbd>Q</kbd>/<kbd>A</kbd> <kbd>W</kbd>/<kbd>S</kbd> <kbd>E</kbd>/<kbd>D</kbd></td><td>Trục 1–3 (+/−): S L U hoặc X Y Z</td></tr>
+    <tr><td><kbd>R</kbd>/<kbd>F</kbd> <kbd>T</kbd>/<kbd>G</kbd> <kbd>Y</kbd>/<kbd>H</kbd></td><td>Trục 4–6 (+/−): R B T hoặc Rx Ry Rz</td></tr>
+    <tr><td><kbd>Shift</kbd> (giữ)</td><td>HIGH SPEED</td></tr>
+    <tr><td><kbd>C</kbd></td><td>COORD – đổi hệ tọa độ</td></tr>
+    <tr><td><kbd>+</kbd> / <kbd>-</kbd></td><td>FAST / SLOW</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>EMERGENCY STOP (bật/nhả)</td></tr>
+    <tr><td><kbd>Tab</kbd> · <kbd>←</kbd> <kbd>→</kbd></td><td>Đi qua các nút · chuyển giữa các tab bảng điều khiển</td></tr>
+    <tr><td><kbd>Space</kbd> / <kbd>Enter</kbd> trên nút</td><td>Bấm nút đã chọn bằng Tab; giữ phím = giữ nút (JOG, FWD/BWD, TEST START, nút Control Panel)</td></tr>
+  </table>
+  <p class="note">Phím tắt không hoạt động khi đang gõ trong ô soạn thảo hoặc khi có hộp thoại mở. Nút vừa bấm bằng chuột không “giữ” phím Space — Space vẫn là Enable Switch.</p>
+  <form method="dialog"><button>Đóng</button></form>
+</dialog>
+<script src="js/kin.js"></script>
+<script src="js/inform.js"></script>
+<script src="js/ladder.js"></script>
+<script src="js/motion.js"></script>
+<script src="js/yerc.js"></script>
+<script src="js/vision.js"></script>
+<script src="js/lab.js"></script>
+<script src="js/examples.js"></script>
+<script src="js/missions.js"></script>
+<script src="js/faults.js"></script>
+<script src="js/gl3d.js"></script>
+<script src="js/model.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/pendant.js"></script>
+<script src="js/jbi.js"></script>
+<script src="js/jsguard.js"></script>
+<script src="js/netui.js"></script>
+<script src="js/camui.js"></script>
+<script src="js/savefile.js"></script>
+<script src="js/missionui.js"></script>
+<script src="js/faultui.js"></script>
+<script src="js/plotui.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

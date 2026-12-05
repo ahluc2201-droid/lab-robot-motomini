@@ -1,0 +1,48 @@
+<!doctype html><html><body style="margin:0;background:#888"><canvas id="c" width="1024" height="1024"></canvas>
+<script>
+// Công cụ nội bộ: dựng mã mặt (face id) từ nhiều hướng để tìm mặt nhìn thấy được; hoặc dựng tô bóng để xem trước.
+const cv = document.getElementById('c'), gl = cv.getContext('webgl2', { antialias: false, preserveDrawingBuffer: true });
+const VS = `#version 300 es
+in vec3 aP; in vec3 aN; in vec4 aC; uniform mat4 uM; out vec4 vC; out vec3 vN;
+void main(){ gl_Position = uM * vec4(aP,1.0); vC = aC; vN = aN; }`;
+const FS = `#version 300 es
+precision highp float; in vec4 vC; in vec3 vN; uniform int uShade; out vec4 o;
+void main(){ if(uShade==1){ vec3 n=normalize(vN); float d=0.35+0.65*max(dot(n,normalize(vec3(0.4,0.5,0.75))),0.0)+0.2*max(dot(n,normalize(vec3(-0.6,-0.3,0.2))),0.0); o=vec4(vC.rgb*d,1.0);} else o=vC; }`;
+const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(o); return o; };
+const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
+gl.enable(gl.DEPTH_TEST);
+let n = 0;
+window.setup = async (url) => {
+  const b = await (await fetch(url)).arrayBuffer(), dv = new DataView(b);
+  const nv = dv.getUint32(0, true), nt = dv.getUint32(4, true); let o = 8;
+  const P = new Float32Array(b, o, nv * 3); o += nv * 12;
+  const N = new Float32Array(b, o, nv * 3); o += nv * 12;
+  const C = new Uint8Array(b, o, nv * 4); o += nv * 4;      // mã mặt (RGBA) hoặc màu
+  const I = new Uint32Array(b, o, nt * 3);
+  const buf = (d, loc, k, type, normd) => { const x = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, x); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); const l = gl.getAttribLocation(pr, loc); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, k, type, normd, 0, 0); };
+  buf(P, 'aP', 3, gl.FLOAT, false); buf(N, 'aN', 3, gl.FLOAT, false); buf(C, 'aC', 4, gl.UNSIGNED_BYTE, true);
+  const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, I, gl.STATIC_DRAW);
+  n = nt * 3; return [nv, nt];
+};
+// ma trận chiếu trực giao nhìn theo hướng d, tâm c, bán kính r
+function ortho(d, c, r, up) {
+  const z = d.map(v => -v), L = Math.hypot(...z); for (let i = 0; i < 3; i++) z[i] /= L;
+  let u = up || (Math.abs(z[2]) > 0.95 ? [0, 1, 0] : [0, 0, 1]);
+  let x = [u[1] * z[2] - u[2] * z[1], u[2] * z[0] - u[0] * z[2], u[0] * z[1] - u[1] * z[0]]; const lx = Math.hypot(...x); x = x.map(v => v / lx);
+  const y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]];
+  const s = 1 / r, m = new Float32Array(16);
+  const rows = [x.map(v => v * s), y.map(v => v * s), z.map(v => -v * s)];
+  for (let i = 0; i < 3; i++) { for (let j = 0; j < 3; j++) m[j * 4 + i] = rows[i][j]; m[12 + i] = -(rows[i][0] * c[0] + rows[i][1] * c[1] + rows[i][2] * c[2]); }
+  m[15] = 1; return m;
+}
+window.draw = (d, c, r, shade, up) => {
+  gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(shade ? 0.85 : 0, shade ? 0.86 : 0, shade ? 0.88 : 0, shade ? 1 : 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.uniformMatrix4fv(gl.getUniformLocation(pr, 'uM'), false, ortho(d, c, r, up)); gl.uniform1i(gl.getUniformLocation(pr, 'uShade'), shade ? 1 : 0);
+  gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_INT, 0);
+};
+window.ids = (d, c, r) => {
+  draw(d, c, r, false); const px = new Uint8Array(cv.width * cv.height * 4); gl.readPixels(0, 0, cv.width, cv.height, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  const s = new Set(); for (let i = 0; i < px.length; i += 4) { if (px[i + 3] === 0) continue; s.add(px[i] | (px[i + 1] << 8) | (px[i + 2] << 16)); }
+  return [...s];
+};
+</script></body></html>

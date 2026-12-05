@@ -1,0 +1,10 @@
+{
+  "name": "lab-robot-motomini",
+  "version": "1.0.0",
+  "description": "Mô phỏng 3D phòng thí nghiệm robot Yaskawa MotoMINI + YRC1000micro + MP3300 chạy trong trình duyệt",
+  "private": true,
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "test": "node test/run-all.js"
+  }
+}
