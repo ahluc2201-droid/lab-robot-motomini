@@ -23,7 +23,7 @@ Ngoài ra: chế độ nhiệm vụ có chấm điểm và gợi ý từng bư�
 
 ## Chạy thử
 
-**Cách 1 — GitHub Pages (khuyên dùng để nộp bài):** vào kho trên GitHub → **Settings** → **Pages** → mục _Build and deployment_ chọn **Source: Deploy from a branch**, **Branch: `main`**, thư mục **`/ (root)`** → **Save**. Sau 1–2 phút, trang chạy tại `https://<tên-tài-khoản>.github.io/<tên-kho>/`.
+**Cách 1 — GitHub Pages:** vào kho trên GitHub → **Settings** → **Pages** → mục _Build and deployment_ chọn **Source: Deploy from a branch**, **Branch: `main`**, thư mục **`/ (root)`** → **Save**. Sau 1–2 phút, trang chạy tại `https://<tên-tài-khoản>.github.io/<tên-kho>/`.
 
 **Cách 2 — trên máy tính:** trong thư mục dự án chạy một máy chủ tĩnh bất kỳ, ví dụ
 
